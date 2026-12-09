@@ -142,3 +142,4 @@ html[lang='zh-CN'] .kicker{letter-spacing:.10em}
 }
 
 .code-tabs button{padding:15px 11px}
+@media (max-width:760px){.chapter-next .text-link{white-space:normal;max-width:100%}}
