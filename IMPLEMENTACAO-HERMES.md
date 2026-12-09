@@ -4,7 +4,7 @@ Implementar a publicação do site Forma no Cloudflare Pages usando **este pacot
 
 ## Autoridades e prioridades
 
-1. Manter a interface institucional v0.6 e a navegação aprovadas. `public-src/site/` é a fonte estática e `references/corpus-editorial-v11.md` informa a redação institucional.
+1. Manter a interface institucional v0.6 e a navegação aprovadas. `public-src/site/` é a fonte estática e `references/corpus-editorial-v22.md` informa a redação institucional.
 2. A documentação técnica é gerada do checkout real de `guilhermeleste/FormaSL`, no SHA que o owner fornecer. Não alterar contratos, exemplos, fontes `.fsl/.fsp` nem o texto normativo para satisfazer a publicação.
 3. O `docs-theme/forma-docs.css` é um overlay de identidade, não um novo renderer ou um manual copiado.
 4. No atual repositório, EN é a edição técnica principal; PT é derivada; ZH não possui manual integral. Respeitar esses estados em URLs, avisos e resultados de busca.
@@ -15,7 +15,7 @@ Implementar a publicação do site Forma no Cloudflare Pages usando **este pacot
 2. Obter domínio, projeto Pages, secrets e SHA de fonte FormaSL do owner; não inventar nenhum desses dados.
 3. Clonar/revisar as fontes no SHA escolhido e executar `scripts/build.py --docs-repo ... --docs-ref ...` num ambiente com mdBook 0.5.2.
 4. Executar `scripts/validate.py --docs` e `scripts/smoke_http.py` sobre `dist`; reprovar build incompleto, asset faltando, link inexistente ou revision drift.
-5. Testar em Cloudflare preview (`--branch preview`): entrada automática, seleção manual, 23 páginas por idioma, 17 componentes por idioma, navegação técnica, busca mdBook, CSS escuro/claro, 404, telas desktop/mobile e navegação por teclado.
+5. Testar em Cloudflare preview (`--branch preview`): entrada automática, seleção manual, 27 páginas por idioma, 21 componentes por idioma, navegação técnica, busca mdBook, CSS escuro/claro, 404, telas desktop/mobile e navegação por teclado.
 6. Para fechar publicação, exigir revisão nativa EN/ZH, origem HTTPS real e release manifest com docs SHA; aprovar owner antes de deploy ao branch de produção.
 7. Revalidar o domínio público com `scripts/check_live.py ... --docs`; guardar URL da release, timestamp, SHA, gates e rollback.
 
