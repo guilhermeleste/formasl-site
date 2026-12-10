@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 LOCALES = ("pt", "en", "zh-CN")
-EXPECTED_PAGES = 23
+EXPECTED_PAGES = 27
 
 
 class HtmlRefs(HTMLParser):

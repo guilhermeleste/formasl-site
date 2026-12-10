@@ -2,8 +2,8 @@
 
 | Gate | Exigência | Estado neste pacote |
 |---|---|---|
-| S-01 | 69 páginas localizadas e paridade de caminhos PT/EN/ZH | PASS |
-| S-02 | Assets CSS/JS/imagens e 1.806 links locais, 348 âncoras | PASS |
+| S-01 | 81 páginas localizadas e paridade de caminhos PT/EN/ZH | PASS |
+| S-02 | Assets CSS/JS/imagens e 2.127 links locais, 417 âncoras | PASS |
 | S-03 | Smoke HTTP com servidor estático | PASS |
 | S-04 | Renderização ilustrativa desktop/mobile por HTML inlined | PASS (36 casos) |
 | S-05 | Verificação de idioma em URL real com Chromium | PENDENTE (sandbox bloqueia HTTP) |

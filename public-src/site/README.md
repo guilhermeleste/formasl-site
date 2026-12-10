@@ -7,14 +7,14 @@
 ```text
 index.html            # Seleção automática por idioma de navegador
 assets/               # CSS, JS e texturas aprovadas
-pt/                   # 23 páginas em português
+pt/                   # 27 páginas em português
   index.html
   fundamentos.html
   formasl.html
   arquitetura.html
   ecossistema.html
   documentacao.html
-  componente/           # 17 perfis individuais
+  componente/           # 21 perfis individuais
 en/                   # Mesma estrutura, em inglês
 zh-CN/                # Mesma estrutura, em chinês simplificado
 INTEGRACAO-DOCUMENTACAO-E-I18N.md
@@ -37,16 +37,16 @@ Cada idioma tem `documentacao.html` com seis portas de entrada. Os links abrem f
 
 ## Responsabilidades e limites
 
-- 17 páginas de componente por idioma explicam função, integração e limites.
+- 21 páginas de componente por idioma explicam função, integração e limites.
 - FormaSL não é executado no navegador; código e demonstrações são didáticos.
 - Marca, composição e texturas são derivadas da apresentação original e do protótipo aprovado v0.5.
-- Textos institucionais derivados do corpus editorial Forma v0.11; versões EN/ZH são adaptações editoriais que exigem revisão nativa antes do lançamento.
+- Textos institucionais derivados do corpus editorial Forma v2.2 (Semantic-Native Software); versões EN/ZH são adaptações editoriais que exigem revisão nativa antes do lançamento.
 - Links para GitHub usam `master` neste candidato. Fixar versão/tag ou commit na publicação.
 - A edição técnica canônica do mdBook está em inglês. A pt-BR é editorial derivada; não há manual técnico integral em zh-CN nesta entrega.
 
 ## Validação
 
-- 70 páginas e links internos checados de maneira estática;
+- 82 páginas e links internos checados de maneira estática;
 - 24 renderizações de amostra (PT/EN/ZH; desktop e mobile) com Chromium e recursos incorporados, sem transbordamento horizontal nem erros JS;
 - interações de menus, escolha de papéis, troca de perspectiva, abas de código e alternativas de realização;
 - 8 cenários da lógica de idioma e 1 de mapeamento de página/âncora;

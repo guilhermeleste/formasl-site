@@ -142,8 +142,8 @@ def copy_site(source: Path, dest: Path) -> None:
             expected_names = pages
         elif pages != expected_names:
             raise ValueError(f"Locale {locale} has a different URL surface")
-        if len(pages) != 23:
-            raise ValueError(f"Locale {locale} should contain 23 pages; found {len(pages)}")
+        if len(pages) != 27:
+            raise ValueError(f"Locale {locale} should contain 27 pages; found {len(pages)}")
 
 
 def update_site_html(out: Path, origin: str | None, ref: str | None) -> int:
@@ -393,7 +393,13 @@ def add_cf_files(out: Path, origin: str | None) -> None:
         "# Intentional short aliases; do not redirect explicit locale URLs automatically.\n"
         "/pt /pt/index.html 302\n/en /en/index.html 302\n/zh-CN /zh-CN/index.html 302\n"
         "/docs/pt /docs/pt/index.html 302\n/docs/en /docs/en/index.html 302\n"
-        "/docs/zh-CN /docs/zh-CN/index.html 302\n", encoding="utf-8")
+        "/docs/zh-CN /docs/zh-CN/index.html 302\n"
+        "/pt/componente/studio /pt/componente/semantic-ui 301\n"
+        "/pt/componente/studio.html /pt/componente/semantic-ui 301\n"
+        "/en/componente/studio /en/componente/semantic-ui 301\n"
+        "/en/componente/studio.html /en/componente/semantic-ui 301\n"
+        "/zh-CN/componente/studio /zh-CN/componente/semantic-ui 301\n"
+        "/zh-CN/componente/studio.html /zh-CN/componente/semantic-ui 301\n", encoding="utf-8")
     (out / "_headers").write_text(
         "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n"
         "  Referrer-Policy: strict-origin-when-cross-origin\n"
@@ -500,7 +506,7 @@ def main() -> int:
     manifest = {
         "artifact": "forma-cloudflare-pages",
         "status": "release_candidate" if args.release else "preview_candidate",
-        "site_revision": "institutional-v0.6/editorial-v0.11",
+        "site_revision": "institutional-v0.7/editorial-v2.2-semantic-native",
         "docs_revision": revision if docs_stats else None,
         "docs_integrated": bool(docs_stats),
         "docs_edition_structure": "one native mdBook output: English under /docs/en/, Portuguese in /docs/",
