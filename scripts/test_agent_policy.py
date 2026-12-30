@@ -25,7 +25,7 @@ class AgentPolicyTests(unittest.TestCase):
         parser.parse(text.splitlines())
         for agent in ("Forma-Agent-Test/1.0", "Python-urllib/3.14", "ChatGPT-User",
                       "OAI-SearchBot", "Claude-User", "Perplexity-User"):
-            for path in ("/pt/", "/en/", "/zh-CN/", "/docs/en/"):
+            for path in ("/pt/", "/en/", "/zh-CN/", "/en/formasl"):
                 with self.subTest(agent=agent, path=path):
                     self.assertTrue(parser.can_fetch(agent, path))
         # Preserve the training crawler restrictions previously served by the zone.

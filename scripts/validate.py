@@ -13,7 +13,8 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 LOCALES = ("pt", "en", "zh-CN")
-EXPECTED_PAGES = 23
+EXPECTED_PAGES = 3
+PRIVATE_SOURCES = ("github.com/guilhermeleste/FormaSL", "/docs/", "documentacao")
 
 
 class HtmlRefs(HTMLParser):
@@ -98,6 +99,10 @@ def verify_site(root: Path, errors: list[str]) -> dict:
             except Exception as exc:
                 errors.append(f"Cannot parse {p}: {exc}")
                 continue
+            markup = p.read_text(encoding="utf-8")
+            for marker in PRIVATE_SOURCES:
+                if marker in markup:
+                    errors.append(f"Reference to private or retired source in {p}: {marker}")
             expected_lang = {"pt": "pt-BR", "en": "en", "zh-CN": "zh-CN"}[locale]
             if data.lang != expected_lang:
                 errors.append(f"Wrong HTML lang in {p}: {data.lang}")
@@ -137,32 +142,9 @@ def verify_site(root: Path, errors: list[str]) -> dict:
     return metrics
 
 
-def verify_docs(root: Path, errors: list[str]) -> dict:
-    required = [root / "docs" / "index.html",
-                root / "docs" / "en" / "conceitos-02-modelo-de-mundo.html",
-                root / "docs" / "forma-docs.css",
-                root / "docs" / "forma-docs-toc.js"]
-    for p in required:
-        if not p.is_file():
-            errors.append("Missing compiled mdBook file: " + str(p.relative_to(root)))
-    data = {"manual_html_pages": len(list((root / "docs").rglob("*.html")))}
-    if data["manual_html_pages"] < 30:
-        errors.append("The compiled mdBook appears incomplete (<30 HTML files)")
-    if required[1].is_file():
-        sample = required[1].read_text(encoding="utf-8")
-        if 'href="/docs/forma-docs.css"' not in sample:
-            errors.append("Docs theme CSS is not referenced by English sample chapter")
-        if 'src="/docs/forma-docs-toc.js"' not in sample:
-            errors.append("Docs TOC script is not referenced by English sample chapter")
-        if 'lang="en"' not in sample:
-            errors.append("English documentation sample lacks html lang=en")
-    return data
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("output", type=Path)
-    ap.add_argument("--docs", action="store_true")
     ap.add_argument("--release", action="store_true")
     ap.add_argument("--report", type=Path)
     args = ap.parse_args()
@@ -176,12 +158,10 @@ def main() -> int:
     for required in ("_headers", "_redirects", "robots.txt", "404.html", "RELEASE-MANIFEST.json"):
         if not (output / required).is_file():
             errors.append(f"Missing deployment artifact {required}")
-    if args.docs and output.is_dir():
-        metrics.update(verify_docs(output, errors))
     if args.release and output.is_dir():
         manifest = json.loads((output / "RELEASE-MANIFEST.json").read_text())
-        if not manifest.get("origin") or not manifest.get("docs_integrated") or not manifest.get("translations_reviewed"):
-            errors.append("Production release gates missing (origin/docs/native translation review)")
+        if not manifest.get("origin") or not manifest.get("translations_reviewed"):
+            errors.append("Production release gates missing (origin/native translation review)")
         if not (output / "sitemap.xml").is_file():
             errors.append("Production sitemap absent")
         else:

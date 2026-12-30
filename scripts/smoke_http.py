@@ -10,8 +10,8 @@ from urllib.request import urlopen
 
 URLS = ["/index.html", "/assets/style.css", "/assets/main.js",
         "/pt/index.html", "/en/index.html", "/zh-CN/index.html",
-        "/pt/documentacao.html", "/en/componente/formagraph.html",
-        "/zh-CN/componente/spatial.html", "/docs/index.html"]
+        "/pt/conceitos.html", "/en/formasl.html", "/zh-CN/conceitos.html",
+        "/assets/fonts/inter-latin-opsz-normal.woff2"]
 
 
 def main():

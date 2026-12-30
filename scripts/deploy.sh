@@ -13,7 +13,7 @@ if [ ! -d dist ] || [ ! -f dist/RELEASE-MANIFEST.json ]; then
   exit 2
 fi
 if [ "$mode" = "production" ]; then
-  python3 scripts/validate.py dist --docs --release
+  python3 scripts/validate.py dist --release
   branch=main
 else
   python3 scripts/validate.py dist

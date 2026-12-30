@@ -34,8 +34,6 @@ jobs:
         run: node scripts/test_locale.js
       - name: Test agent inference and training policies
         run: python3 scripts/test_agent_policy.py
-      - name: Test mdBook pipeline with a fixture, not the real manual
-        run: python3 scripts/test_pipeline.py
       - name: Build and validate institutional preview
         run: |
           python3 scripts/build.py --out dist

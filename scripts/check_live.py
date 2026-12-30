@@ -8,16 +8,15 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 COMMON = ["/", "/assets/style.css", "/assets/main.js", "/pt/index.html", "/en/index.html",
-          "/zh-CN/index.html", "/pt/documentacao.html", "/pt/componente/formagraph.html",
-          "/en/formasl.html", "/zh-CN/arquitetura.html"]
-DOCS = ["/docs/index.html", "/docs/forma-docs.css",
-        "/docs/en/conceitos-02-modelo-de-mundo.html", "/docs/conceitos/02-modelo-de-mundo.html"]
+          "/zh-CN/index.html", "/pt/conceitos.html", "/en/formasl.html", "/zh-CN/conceitos.html"]
+REDIRECTS = {"/docs/": "/pt/formasl", "/docs/en/conceitos-02-modelo-de-mundo.html": "/en/formasl",
+             "/pt/fundamentos": "/pt/conceitos", "/en/documentacao": "/en/formasl",
+             "/zh-CN/componente/spatial": "/zh-CN/"}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("origin")
-    ap.add_argument("--docs", action="store_true")
     opts = ap.parse_args()
     origin = opts.origin.rstrip("/")
     parsed = urlsplit(origin)
@@ -25,7 +24,7 @@ def main() -> int:
         raise ValueError("Expected HTTPS origin without a path")
     problems = []
     result = []
-    for path in COMMON + (DOCS if opts.docs else []):
+    for path in COMMON:
         url = origin + path
         try:
             request = Request(url, headers={"User-Agent":"Forma-Release-Check/1.0"})
@@ -47,6 +46,15 @@ def main() -> int:
                 result.append({"path":path,"status":response.status,"bytes":len(body)})
         except Exception as exc:
             problems.append(f"{path}: {exc}")
+    for old, new in REDIRECTS.items():
+        try:
+            with urlopen(Request(origin + old, headers={"User-Agent":"Forma-Release-Check/1.0"}), timeout=20) as response:
+                final = urlsplit(response.url).path
+                if final != new:
+                    problems.append(f"Retired address {old} ended at {final}, expected {new}")
+                result.append({"path":old,"redirected_to":final})
+        except Exception as exc:
+            problems.append(f"{old}: {exc}")
     report = {"status":"PASS" if not problems else "FAIL", "url":origin,
               "checks":result, "errors":problems, "note":"Read-only HTTP checks; manual UI/keyboard/mobile QA remains required"}
     print(json.dumps(report,indent=2,ensure_ascii=False))
