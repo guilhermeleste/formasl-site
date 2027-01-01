@@ -6,9 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const PAGES = ['index.html', 'fundamentos.html', 'formasl.html', 'arquitetura.html',
-  'ecossistema.html', 'documentacao.html'];
-const LOCALES = ['pt', 'en', 'zh-CN'];
+const PAGES = ['index.html', 'conceitos.html', 'formasl.html'];
+const LOCALES = ['pt', 'en'];
 const SIZES = [[1440, 900], [390, 844]];
 const LOCALE_TAG = { pt: 'pt-BR', en: 'en-US', 'zh-CN': 'zh-CN' };
 

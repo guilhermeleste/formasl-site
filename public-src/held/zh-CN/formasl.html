@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>FormaSL</title>
+<meta name="theme-color" content="#efe8dd"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一种书写应用含义的语言。">
+<link rel="alternate" hreflang="pt-BR" href="../pt/formasl.html"><link rel="alternate" hreflang="en" href="../en/formasl.html"><link rel="alternate" hreflang="zh-CN" href="../zh-CN/formasl.html"><link rel="alternate" hreflang="x-default" href="../index.html">
+<link rel="preload" href="../assets/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css"></head><body>
+<a class="skip" href="#conteudo">跳到正文</a>
+<header class="site-header"><div class="container header-inner"><a class="logo" href="index.html">FORMA</a>
+<button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="primary-nav">菜单</button>
+<nav class="primary-nav" id="primary-nav" aria-label="主导航"><a href="conceitos.html">概念</a><a href="formasl.html" aria-current="page">FormaSL</a><a href="index.html#contato">联系我们</a><span class="idiomas" role="group" aria-label="语言"><a href="../pt/formasl.html" lang="pt-BR" hreflang="pt-BR" data-lang="pt">PT</a><a href="../en/formasl.html" lang="en" hreflang="en" data-lang="en">EN</a><a href="../zh-CN/formasl.html" lang="zh-CN" hreflang="zh-CN" data-lang="zh-CN" aria-current="true">中文</a></span></nav></div></header>
+<main id="conteudo">
+<section class="page-hero"><div class="container"><h1 class="display">一种<wbr>书写<wbr>应用含义的<wbr>语言。</h1><div class="hero-desc">概念、关系、断言、规则和分析同在一个程序中。下面以供应链为例。</div></div></section>
+<div class="container" style="padding-block:clamp(50px,6vw,90px)"><section class="passo"><div><h2>本体<wbr>及其<wbr>关系</h2><p>本体汇集该领域的关系，并作为规则的基础。“部分”和“整体”是角色：对阀门来说，泵是整体；对呼吸机来说，泵是部分。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>ontology SupplyChain {
+    adopt Supplies
+    adopt DirectPartOf
+    adopt PartOf
+    adopt DependsOn
+    adopt ClassifiedAs
+}
+
+relation DirectPartOf {
+    role part: Item
+    role whole: Item
+}</code></pre></div></section><section class="passo"><div><h2>断言<wbr>记录<wbr>谁<wbr>说了<wbr>什么</h2><p>供应关系由采购断言，产品的组成由工程断言。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>assert claim s1 : Supplies(supplier: $acme, item: $valve) { by : $purchasing }
+assert claim b1 : DirectPartOf(part: $valve, whole: $pump) { by : $engineering }
+assert claim b2 : DirectPartOf(part: $pump, whole: $ventilator) { by : $engineering }</code></pre></div></section><section class="passo"><div><h2>规则<wbr>遍历<wbr>图</h2><p>工程部门只断言直接的组成部分。第一条规则得出：部分的部分也是整体的部分。第二条规则把依赖关系从零件传递到产品。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>rule PartOfPart using SupplyChain {
+    when PartOf(part: ?part, whole: ?middle)
+    when PartOf(part: ?middle, whole: ?whole)
+    derive positive PartOf(part: ?part, whole: ?whole)
+}
+
+rule DependsThroughParts using SupplyChain {
+    when Supplies(supplier: ?supplier, item: ?part)
+    when PartOf(part: ?part, whole: ?item)
+    derive positive DependsOn(item: ?item, supplier: ?supplier)
+}</code></pre></div></section><section class="passo"><div><h2>一个<wbr>问题</h2><p>哪些产品依赖哪些供应商？Acme 与泵、与呼吸机之间的联系，并没有人写过。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>infer Dependencies() using SupplyChain {
+    goal DependsOn(item: ?item, supplier: ?supplier)
+}</code></pre><div class="resultado"><p>输出</p><code>DependsOn(item: &quot;valve&quot;, supplier: &quot;acme&quot;)<br>DependsOn(item: &quot;pump&quot;, supplier: &quot;acme&quot;)<br>DependsOn(item: &quot;ventilator&quot;, supplier: &quot;acme&quot;)<br>DependsOn(item: &quot;box&quot;, supplier: &quot;globex&quot;)</code></div></div></section><section class="passo"><div><h2>各<wbr>部门<wbr>以<wbr>自己的<wbr>方式<wbr>分类</h2><p>对质量部门来说，呼吸机是生命支持设备；对采购来说，它是成品。两种分类指向同一物品，各自遵循自己的分类方案，并有各自的作者。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>assert claim c1 : ClassifiedAs(
+    subject: $ventilator,
+    concept: life_support,
+    scheme: quality_scheme
+) { by : $quality }
+
+assert claim c2 : ClassifiedAs(
+    subject: $ventilator,
+    concept: finished_good,
+    scheme: purchasing_scheme
+) { by : $purchasing }</code></pre></div></section><section class="passo"><div><h2>一个<wbr>结论<wbr>支撑<wbr>另<wbr>一个<wbr>结论</h2><p>审批规则把程序得出的依赖关系与质量部门的分类结合起来，输出还会说明原因。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>rule Review using SupplyChain {
+    when Proposed(supplier: ?supplier, term: ?term)
+    when DependsOn(item: ?item, supplier: ?supplier)
+    when ClassifiedAs(
+        subject: ?item,
+        concept: life_support,
+        scheme: quality_scheme
+    )
+    derive positive NeedsApproval(
+        supplier: ?supplier,
+        term: ?term,
+        because: ?item
+    )
+}
+
+infer Approvals() using SupplyChain {
+    goal NeedsApproval(supplier: ?supplier, term: ?term, because: ?item)
+}</code></pre><div class="resultado"><p>输出</p><code>NeedsApproval(supplier: &quot;acme&quot;, term: &quot;45 days&quot;, because: &quot;ventilator&quot;)</code></div></div></section><section class="passo"><div><h2>有些<wbr>结论<wbr>只能<wbr>来自<wbr>规则</h2><p>依赖关系不能直接断言。如果有人这样做，程序会被拒绝。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>relation DependsOn {
+    role item: Item
+    role supplier: Organization
+    premise_origin : $consequence_only
+}</code></pre></div></section><section class="passo"><div><h2>同<wbr>一张<wbr>图<wbr>可以<wbr>进行<wbr>分析</h2><p>PageRank 算法基于同一个关系，衡量每个项目在产品结构中的权重。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>analyze Importance() using AnalysisContract {
+    operator: &quot;Std.Analysis.PageRank.v1&quot;
+    edges: &quot;DirectPartOf&quot;
+    direction: &quot;directed&quot;
+    alpha: 0.85
+    epsilon: 0.000001
+    max_iterations: 100
+}</code></pre><div class="resultado"><p>输出（已取整）</p><code>valve = 0.184<br>pump = 0.341<br>ventilator = 0.474</code></div></div></section><section class="passo"><div><h2>依据<wbr>改变，<wbr>结论<wbr>随之<wbr>改变</h2><p>工程部门撤回“泵是呼吸机的一部分”这一断言。下一次运行时，呼吸机不再依赖 Acme，付款期的变更也不再需要审批。</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>retract claim b2 {
+    by : $engineering
+    based_on : $redesign
+    recorded_at : $t2
+}</code></pre></div></section><details class="inteiro" id="programa"><summary>查看完整程序</summary><div class="code-panel"><div class="topo-codigo">supply.fsl</div><pre class="code-pre" tabindex="0"><code>/// One model of a supply chain: what the domain talks about, what was claimed, and what follows.
+module supply {
+    type Organization
+    type Item
+    type Term
+    type Concept
+    type Scheme
+
+    content life_support : Concept
+    content finished_good : Concept
+    content quality_scheme : Scheme
+    content purchasing_scheme : Scheme
+
+    ontology SupplyChain {
+        adopt Supplies
+        adopt DirectPartOf
+        adopt PartOf
+        adopt DependsOn
+        adopt ClassifiedAs
+    }
+
+    relation Supplies {
+        role supplier: Organization
+        role item: Item
+    }
+
+    relation DirectPartOf {
+        role part: Item
+        role whole: Item
+    }
+
+    relation PartOf {
+        role part: Item
+        role whole: Item
+        premise_origin : $consequence_only
+    }
+
+    relation DependsOn {
+        role item: Item
+        role supplier: Organization
+        premise_origin : $consequence_only
+    }
+
+    relation ClassifiedAs {
+        role subject: Item
+        role concept: Concept
+        role scheme: Scheme
+    }
+
+    relation Proposed {
+        role supplier: Organization
+        role term: Term
+    }
+
+    relation NeedsApproval {
+        role supplier: Organization
+        role term: Term
+        role because: Item
+        premise_origin : $consequence_only
+    }
+
+    rule DirectPart using SupplyChain {
+        when DirectPartOf(part: ?part, whole: ?whole)
+        derive positive PartOf(part: ?part, whole: ?whole)
+    }
+
+    rule PartOfPart using SupplyChain {
+        when PartOf(part: ?part, whole: ?middle)
+        when PartOf(part: ?middle, whole: ?whole)
+        derive positive PartOf(part: ?part, whole: ?whole)
+    }
+
+    rule DependsDirectly using SupplyChain {
+        when Supplies(supplier: ?supplier, item: ?item)
+        derive positive DependsOn(item: ?item, supplier: ?supplier)
+    }
+
+    rule DependsThroughParts using SupplyChain {
+        when Supplies(supplier: ?supplier, item: ?part)
+        when PartOf(part: ?part, whole: ?item)
+        derive positive DependsOn(item: ?item, supplier: ?supplier)
+    }
+
+    rule Review using SupplyChain {
+        when Proposed(supplier: ?supplier, term: ?term)
+        when DependsOn(item: ?item, supplier: ?supplier)
+        when ClassifiedAs(
+            subject: ?item,
+            concept: life_support,
+            scheme: quality_scheme
+        )
+        derive positive NeedsApproval(
+            supplier: ?supplier,
+            term: ?term,
+            because: ?item
+        )
+    }
+
+    assert claim s1 : Supplies(supplier: $acme, item: $valve) { by : $purchasing }
+    assert claim s2 : Supplies(supplier: $globex, item: $box) { by : $purchasing }
+    assert claim b1 : DirectPartOf(part: $valve, whole: $pump) { by : $engineering }
+    assert claim b2 : DirectPartOf(part: $pump, whole: $ventilator) { by : $engineering }
+    assert claim c1 : ClassifiedAs(subject: $ventilator, concept: life_support, scheme: quality_scheme) { by : $quality }
+    assert claim c2 : ClassifiedAs(subject: $ventilator, concept: finished_good, scheme: purchasing_scheme) { by : $purchasing }
+    assert claim p1 : Proposed(supplier: $acme, term: &quot;45 days&quot;) { by : $finance }
+    assert claim p2 : Proposed(supplier: $globex, term: &quot;60 days&quot;) { by : $finance }
+
+    infer Dependencies() using SupplyChain {
+        goal DependsOn(item: ?item, supplier: ?supplier)
+    }
+
+    infer Views() using SupplyChain {
+        goal ClassifiedAs(subject: ?item, concept: ?concept, scheme: ?scheme)
+    }
+
+    infer Approvals() using SupplyChain {
+        goal NeedsApproval(supplier: ?supplier, term: ?term, because: ?item)
+    }
+
+    content AnalysisContract
+
+    analyze Importance() using AnalysisContract {
+        operator: &quot;Std.Analysis.PageRank.v1&quot;
+        edges: &quot;DirectPartOf&quot;
+        direction: &quot;directed&quot;
+        alpha: 0.85
+        epsilon: 0.000001
+        max_iterations: 100
+    }
+}</code></pre></div></details></div><section class="section scene scene-alt"><div class="container pares"><div><h2 class="display">由谁编写</h2><p>AI 智能体协助编写 FormaSL。了解该领域的开发者负责审查模型，并对其负责。</p></div><div><h2 class="display">何时可用</h2><p>FormaSL 尚未公开。如需关注进展或在开放前试用，请写信至：</p><a class="email" href="mailto:hello@formasl.org">hello@formasl.org</a></div></div></section>
+</main>
+<footer class="footer"><div class="container"><div class="footer-row"><div><a class="footer-word" href="index.html" style="text-decoration:none">FORMA</a><p class="footer-sub">围绕意义构建软件的基础设施。</p></div>
+<nav class="footer-links" aria-label="页脚"><a href="conceitos.html">概念</a><a href="formasl.html">FormaSL</a><a href="mailto:hello@formasl.org">hello@formasl.org</a></nav></div></div></footer>
+<script src="../assets/main.js" defer></script>
+</body></html>

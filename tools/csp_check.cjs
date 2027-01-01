@@ -1,6 +1,6 @@
 'use strict';
 // CSP enforcement dry-run: serve dist with the production CSP header, exercise the
-// site + mdBook interactions, and report every securitypolicyviolation / console error.
+// site pages, and report every securitypolicyviolation / console error.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -58,30 +58,10 @@ server.listen(0, '127.0.0.1', async () => {
     ['/', async () => {}],
     ['/pt/', async () => { await page.waitForTimeout(300); }],
     ['/en/', async () => {}],
-    ['/zh-CN/', async () => {}],
     ['/pt/formasl.html', async () => {}],
-    ['/pt/componente/formafs.html', async () => {}],
-    ['/zh-CN/fundamentos.html', async () => {}],
+    ['/en/conceitos.html', async () => {}],
+    ['/en/conceitos.html', async () => {}],
     ['/nao-existe', async () => {}],
-    ['/docs/', async () => {}],
-    ['/docs/conceitos/02-modelo-de-mundo.html', async () => {
-      // search interaction
-      await page.click('#mdbook-search-toggle');
-      await page.click('#mdbook-searchbar');
-      await page.type('#mdbook-searchbar', 'carrier', { delay: 30 });
-      await page.waitForTimeout(1800);
-      // theme switch
-      await page.click('#mdbook-theme-toggle');
-      await page.click('#mdbook-theme-coal');
-      await page.waitForTimeout(300);
-      // sidebar toggle
-      const menu = await page.$('#mdbook-menu-button');
-      if (menu) { await menu.click().catch(() => {}); }
-      // toc script breadcrumb link presence
-      await page.evaluate(() => !!document.querySelector('.forma-docs-breadcrumb'));
-    }],
-    ['/docs/en/conceitos-02-modelo-de-mundo.html', async () => {}],
-    ['/docs/autoridades/40-semantic-metagraph-formalization-contract.html', async () => {}],
   ];
   for (const [url, act] of steps) {
     const response = await page.goto(base + url, { waitUntil: 'load' }).catch(e => errors.push('goto ' + url + ': ' + String(e).slice(0, 80)));

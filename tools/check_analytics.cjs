@@ -14,7 +14,7 @@ const { values } = parseArgs({ options: {
 } });
 if (!values['base-url']) throw new Error('--base-url is required');
 const base = new URL(values['base-url']);
-const paths = values.path || ['/pt/', '/en/', '/zh-CN/', '/docs/pt/', '/docs/en/', '/docs/zh-CN/',
+const paths = values.path || ['/pt/', '/en/', '/docs/pt/', '/docs/en/', '/docs/zh-CN/',
   '/docs/conceitos/02-modelo-de-mundo', '/docs/en/conceitos-02-modelo-de-mundo'];
 const isCollector = url => new URL(url).pathname === '/cdn-cgi/rum';
 const safeUrl = url => { const u = new URL(url); return u.origin + u.pathname; };

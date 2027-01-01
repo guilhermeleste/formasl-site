@@ -38,7 +38,7 @@ def main() -> int:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, executable_path="/usr/bin/chromium",
             args=["--no-sandbox", "--disable-dev-shm-usage"])
-        for locale in ("pt", "en", "zh-CN"):
+        for locale in ("pt", "en"):
             for viewport in ((1440,900),(390,844)):
                 context = browser.new_context(viewport={"width":viewport[0],"height":viewport[1]})
                 page = context.new_page()

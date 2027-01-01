@@ -1,3 +1,5 @@
+> **Atualização (dezembro de 2026):** o site não inclui mais a documentação. Ignore, neste guia, os passos sobre mdBook, `docs_ref`, `FORMASL_READ_TOKEN` e rotas `/docs`. O fluxo atual está no `README.md`.
+
 # Implantação no Cloudflare Pages
 
 ## 1. Criar o projeto Pages
