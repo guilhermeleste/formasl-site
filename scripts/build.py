@@ -23,11 +23,13 @@ from xml.sax.saxutils import escape as xml_escape
 
 HERE = Path(__file__).resolve().parent.parent
 DEFAULT_SITE = HERE / "public-src" / "site"
-LOCALES = ("pt", "en", "zh-CN")
+LOCALES = ("pt", "en")
+# Kept in public-src/held until a native speaker reviews it. Its addresses lead to English meanwhile.
+HELD = ("zh-CN",)
 PAGES = {"index.html", "conceitos.html", "formasl.html"}
 SITE_NAME = "Forma"
 OG_IMAGE_PATH = "/assets/mineral-claro-02.webp"
-OG_LOCALE = {"pt": "pt_BR", "en": "en_US", "zh-CN": "zh_CN"}
+OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
 # Cloudflare injects the single beacon with its same-origin collector.
 # A manual copy initializes first and bypasses that collector.
 CSP_POLICY = (
@@ -201,8 +203,15 @@ def redirect_rules() -> str:
                 continue
             for suffix in ("", ".html"):
                 lines.append(f"/{locale}/{old}{suffix} /{locale}/{new} 301")
+    lines.append("# Translations awaiting review: temporary.")
+    for locale in HELD:
+        for page in ("conceitos", "formasl"):
+            for suffix in ("", ".html"):
+                lines.append(f"/{locale}/{page}{suffix} /en/{page} 302")
+        lines.append(f"/{locale} /en/ 302")
+        lines.append(f"/{locale}/* /en/ 302")
     lines.append("# The manual may return when the language is released: temporary.")
-    for prefix, locale in (("/docs/en", "en"), ("/docs/zh-CN", "zh-CN"), ("/docs", "pt")):
+    for prefix, locale in (("/docs/en", "en"), ("/docs/zh-CN", "en"), ("/docs", "pt")):
         lines.append(f"{prefix} /{locale}/formasl 302")
         lines.append(f"{prefix}/* /{locale}/formasl 302")
     return "\n".join(lines) + "\n"
@@ -248,8 +257,8 @@ def add_cf_files(out: Path, origin: str | None) -> None:
         '<meta name="robots" content="noindex"><title>404 - Forma</title>'
         '<link rel="stylesheet" href="/assets/style.css"></head>'
         '<body style="background:#efe8dd;color:#192122"><main style="margin:14vh auto;padding:30px;max-width:700px">'
-        '<a href="/">FORMA.</a><h1>404</h1><p>Pagina nao encontrada / Page not found / &#39029;&#38754;&#26410;&#25214;&#21040;</p>'
-        '<p><a href="/pt/index.html">Portugues</a> &nbsp; <a href="/en/index.html">English</a> &nbsp; <a href="/zh-CN/index.html">&#31616;&#20307;&#20013;&#25991;</a></p>'
+        '<a href="/">FORMA.</a><h1>404</h1><p>Pagina nao encontrada / Page not found</p>'
+        '<p><a href="/pt/index.html">Portugues</a> &nbsp; <a href="/en/index.html">English</a></p>'
         '</main></body></html>', encoding="utf-8")
 
 
@@ -285,7 +294,7 @@ def main() -> int:
     p.add_argument("--origin", help="Production HTTPS origin, without a path")
     p.add_argument("--release", action="store_true", help="Enforce production gates")
     p.add_argument("--translations-reviewed", action="store_true",
-                   help="Owner sign-off: EN and ZH site translations reviewed by native speakers")
+                   help="Owner sign-off: published translations reviewed by native speakers")
     args = p.parse_args()
     origin = validate_origin(args.origin)
     if args.release and (not origin or not args.translations_reviewed):

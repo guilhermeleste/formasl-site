@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
-LOCALES = ("pt", "en", "zh-CN")
+LOCALES = ("pt", "en")
 EXPECTED_PAGES = 3
 PRIVATE_SOURCES = ("github.com/guilhermeleste/FormaSL", "/docs/", "documentacao")
 

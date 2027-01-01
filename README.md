@@ -54,6 +54,7 @@ Sem `--origin`, o `robots.txt` impede a indexação.
 - O projeto Pages legado é `formasl-site`. Seu workflow manual usa os secrets `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN`, além da variável `CLOUDFLARE_PROJECT_NAME`.
 - A política de agentes é gerada pelo build: permite busca e respostas por IA (`ai-input=yes`), mas veda treinamento (`ai-train=no`). O Bot Preference Sync deve permanecer desativado para não sobrepor `use=reference`; os controles de segurança da zona são administrados separadamente pelo MCP.
 - Segredos ficam no GitHub Secrets ou no ambiente local, nunca no código. `.env.example` contém apenas os nomes e valores públicos de configuração.
+- O chinês simplificado fica em `public-src/held/` até a revisão de um falante nativo; seus endereços levam ao inglês (302).
 - O gate `--release --translations-reviewed` exige aprovação humana das traduções. Não marque esse campo para contornar uma revisão pendente.
 - Não modifique DNS, TLS ou os registros de e-mail Purelymail como parte de uma alteração de conteúdo.
 

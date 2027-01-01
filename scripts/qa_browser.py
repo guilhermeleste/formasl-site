@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 PAGES = ("index.html", "fundamentos.html", "formasl.html", "arquitetura.html",
          "ecossistema.html", "documentacao.html")
-LOCALES = ("pt", "en", "zh-CN")
+LOCALES = ("pt", "en")
 SIZES = ((1440, 900), (390, 844))
 
 

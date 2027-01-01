@@ -9,8 +9,8 @@ from pathlib import Path
 from urllib.request import urlopen
 
 URLS = ["/index.html", "/assets/style.css", "/assets/main.js",
-        "/pt/index.html", "/en/index.html", "/zh-CN/index.html",
-        "/pt/conceitos.html", "/en/formasl.html", "/zh-CN/conceitos.html",
+        "/pt/index.html", "/en/index.html",
+        "/pt/conceitos.html", "/en/formasl.html",
         "/assets/fonts/inter-latin-opsz-normal.woff2"]
 
 

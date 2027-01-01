@@ -8,10 +8,10 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 COMMON = ["/", "/assets/style.css", "/assets/main.js", "/pt/index.html", "/en/index.html",
-          "/zh-CN/index.html", "/pt/conceitos.html", "/en/formasl.html", "/zh-CN/conceitos.html"]
+          "/pt/conceitos.html", "/en/formasl.html", "/en/conceitos.html"]
 REDIRECTS = {"/docs/": "/pt/formasl", "/docs/en/conceitos-02-modelo-de-mundo.html": "/en/formasl",
              "/pt/fundamentos": "/pt/conceitos", "/en/documentacao": "/en/formasl",
-             "/zh-CN/componente/spatial": "/zh-CN/"}
+             "/zh-CN/componente/spatial": "/en/", "/zh-CN/conceitos": "/en/conceitos"}
 
 
 def main() -> int:
@@ -35,8 +35,6 @@ def main() -> int:
                     lang = 'lang="pt-BR"'
                 elif path.startswith("/en/"):
                     lang = 'lang="en"'
-                elif path.startswith("/zh-CN/"):
-                    lang = 'lang="zh-CN"'
                 if response.status != 200 or len(body) < 50:
                     problems.append(f"Bad response: {path} ({response.status}, {len(body)} bytes)")
                 if lang and lang.encode() not in body[:500]:

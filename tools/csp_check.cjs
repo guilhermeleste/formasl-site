@@ -58,10 +58,9 @@ server.listen(0, '127.0.0.1', async () => {
     ['/', async () => {}],
     ['/pt/', async () => { await page.waitForTimeout(300); }],
     ['/en/', async () => {}],
-    ['/zh-CN/', async () => {}],
     ['/pt/formasl.html', async () => {}],
     ['/en/conceitos.html', async () => {}],
-    ['/zh-CN/conceitos.html', async () => {}],
+    ['/en/conceitos.html', async () => {}],
     ['/nao-existe', async () => {}],
   ];
   for (const [url, act] of steps) {

@@ -22,10 +22,11 @@ function redirect(languages, saved, href) {
 const checks = [
   [['pt-BR','en-US'], null, null, '/pt/index.html'],
   [['en-US'], null, null, '/en/index.html'],
-  [['zh-Hans-CN','en-US'], null, null, '/zh-CN/index.html'],
+  [['zh-Hans-CN'], null, null, '/en/index.html'],
   [['fr-FR'], null, null, '/en/index.html'],
   [['zh-CN'], 'pt', null, '/pt/index.html'],
-  [['en-US'], 'pt', 'https://example.test/index.html?lang=zh-CN', '/zh-CN/index.html'],
+  [['zh-CN'], 'zh-CN', null, '/en/index.html'],
+  [['en-US'], 'pt', 'https://example.test/index.html?lang=en', '/en/index.html'],
 ];
 for(const [languages,saved,url,suffix] of checks) {
   const got=redirect(languages,saved,url);
