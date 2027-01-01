@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FormaSL</title>
+<meta name="theme-color" content="#efe8dd"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A language to write what the application means.">
+<link rel="alternate" hreflang="pt-BR" href="https://formasl.org/pt/formasl"><link rel="alternate" hreflang="en" href="https://formasl.org/en/formasl"><link rel="alternate" hreflang="x-default" href="https://formasl.org/">
+<link rel="preload" href="../assets/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css"><link rel="canonical" href="https://formasl.org/en/formasl">
+<meta property="og:site_name" content="Forma">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://formasl.org/en/formasl">
+<meta property="og:image" content="https://formasl.org/assets/mineral-claro-02.webp">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="FormaSL">
+<meta name="twitter:title" content="FormaSL">
+<meta property="og:description" content="A language to write what the application means.">
+<meta name="twitter:description" content="A language to write what the application means.">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://formasl.org/assets/mineral-claro-02.webp">
+</head><body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="container header-inner"><a class="logo" href="index">FORMA</a>
+<button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+<nav class="primary-nav" id="primary-nav" aria-label="Main"><a href="conceitos">Concepts</a><a href="formasl" aria-current="page">FormaSL</a><a href="index#contato">Contact</a><span class="idiomas" role="group" aria-label="Language"><a href="../pt/formasl" lang="pt-BR" hreflang="pt-BR" data-lang="pt">PT</a><a href="../en/formasl" lang="en" hreflang="en" data-lang="en" aria-current="true">EN</a></span></nav></div></header>
+<main id="conteudo">
+<section class="page-hero"><div class="container"><h1 class="display">A language to write what the application means.</h1><div class="hero-desc">Concepts, relations, claims, rules and analyses live in the same program. The example below is the supply chain.</div></div></section>
+<div class="container" style="padding-block:clamp(50px,6vw,90px)"><section class="passo"><div><h2>An ontology and its relations</h2><p>The ontology gathers the relations of the domain and serves as the basis for the rules. Part and whole are roles: the pump is the whole for the valve and a part for the ventilator.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>ontology SupplyChain {
+    adopt Supplies
+    adopt DirectPartOf
+    adopt PartOf
+    adopt DependsOn
+    adopt ClassifiedAs
+}
+
+relation DirectPartOf {
+    role part: Item
+    role whole: Item
+}</code></pre></div></section><section class="passo"><div><h2>Claims record who said what</h2><p>Purchasing claimed the supply; engineering claimed what the product is made of.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>assert claim s1 : Supplies(supplier: $acme, item: $valve) { by : $purchasing }
+assert claim b1 : DirectPartOf(part: $valve, whole: $pump) { by : $engineering }
+assert claim b2 : DirectPartOf(part: $pump, whole: $ventilator) { by : $engineering }</code></pre></div></section><section class="passo"><div><h2>Rules traverse the graph</h2><p>Engineering claims only the direct parts. The first rule concludes that a part of a part is also a part of the whole. The second carries the dependency from the part to the product.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>rule PartOfPart using SupplyChain {
+    when PartOf(part: ?part, whole: ?middle)
+    when PartOf(part: ?middle, whole: ?whole)
+    derive positive PartOf(part: ?part, whole: ?whole)
+}
+
+rule DependsThroughParts using SupplyChain {
+    when Supplies(supplier: ?supplier, item: ?part)
+    when PartOf(part: ?part, whole: ?item)
+    derive positive DependsOn(item: ?item, supplier: ?supplier)
+}</code></pre></div></section><section class="passo"><div><h2>A question</h2><p>Which products depend on which suppliers? No one wrote the links between Acme and the pump or the ventilator.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>infer Dependencies() using SupplyChain {
+    goal DependsOn(item: ?item, supplier: ?supplier)
+}</code></pre><div class="resultado"><p>Output</p><code>DependsOn(item: &quot;valve&quot;, supplier: &quot;acme&quot;)<br>DependsOn(item: &quot;pump&quot;, supplier: &quot;acme&quot;)<br>DependsOn(item: &quot;ventilator&quot;, supplier: &quot;acme&quot;)<br>DependsOn(item: &quot;box&quot;, supplier: &quot;globex&quot;)</code></div></div></section><section class="passo"><div><h2>Each team classifies in its own way</h2><p>For quality, the ventilator is life support. For purchasing, it is a finished good. Both classifications refer to the same item, each under its own scheme and with its own author.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>assert claim c1 : ClassifiedAs(
+    subject: $ventilator,
+    concept: life_support,
+    scheme: quality_scheme
+) { by : $quality }
+
+assert claim c2 : ClassifiedAs(
+    subject: $ventilator,
+    concept: finished_good,
+    scheme: purchasing_scheme
+) { by : $purchasing }</code></pre></div></section><section class="passo"><div><h2>One conclusion feeds another</h2><p>The approval rule combines the dependency the program concluded with the classification made by quality. The output also states the reason.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>rule Review using SupplyChain {
+    when Proposed(supplier: ?supplier, term: ?term)
+    when DependsOn(item: ?item, supplier: ?supplier)
+    when ClassifiedAs(
+        subject: ?item,
+        concept: life_support,
+        scheme: quality_scheme
+    )
+    derive positive NeedsApproval(
+        supplier: ?supplier,
+        term: ?term,
+        because: ?item
+    )
+}
+
+infer Approvals() using SupplyChain {
+    goal NeedsApproval(supplier: ?supplier, term: ?term, because: ?item)
+}</code></pre><div class="resultado"><p>Output</p><code>NeedsApproval(supplier: &quot;acme&quot;, term: &quot;45 days&quot;, because: &quot;ventilator&quot;)</code></div></div></section><section class="passo"><div><h2>Some conclusions can only come from a rule</h2><p>A dependency cannot simply be claimed. If someone tries, the program is rejected.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>relation DependsOn {
+    role item: Item
+    role supplier: Organization
+    premise_origin : $consequence_only
+}</code></pre></div></section><section class="passo"><div><h2>The same graph can be analyzed</h2><p>The PageRank algorithm measures the weight of each item in the product structure, using the same relation.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>analyze Importance() using AnalysisContract {
+    operator: &quot;Std.Analysis.PageRank.v1&quot;
+    edges: &quot;DirectPartOf&quot;
+    direction: &quot;directed&quot;
+    alpha: 0.85
+    epsilon: 0.000001
+    max_iterations: 100
+}</code></pre><div class="resultado"><p>Output, rounded</p><code>valve = 0.184<br>pump = 0.341<br>ventilator = 0.474</code></div></div></section><section class="passo"><div><h2>When the basis changes, the conclusions change</h2><p>Engineering withdraws the claim that the pump is part of the ventilator. On the next run, the ventilator no longer depends on Acme, and the change of term no longer needs approval.</p></div><div class="code-panel"><pre class="code-pre" tabindex="0"><code>retract claim b2 {
+    by : $engineering
+    based_on : $redesign
+    recorded_at : $t2
+}</code></pre></div></section><details class="inteiro" id="programa"><summary>See the full program</summary><div class="code-panel"><div class="topo-codigo">supply.fsl</div><pre class="code-pre" tabindex="0"><code>/// One model of a supply chain: what the domain talks about, what was claimed, and what follows.
+module supply {
+    type Organization
+    type Item
+    type Term
+    type Concept
+    type Scheme
+
+    content life_support : Concept
+    content finished_good : Concept
+    content quality_scheme : Scheme
+    content purchasing_scheme : Scheme
+
+    ontology SupplyChain {
+        adopt Supplies
+        adopt DirectPartOf
+        adopt PartOf
+        adopt DependsOn
+        adopt ClassifiedAs
+    }
+
+    relation Supplies {
+        role supplier: Organization
+        role item: Item
+    }
+
+    relation DirectPartOf {
+        role part: Item
+        role whole: Item
+    }
+
+    relation PartOf {
+        role part: Item
+        role whole: Item
+        premise_origin : $consequence_only
+    }
+
+    relation DependsOn {
+        role item: Item
+        role supplier: Organization
+        premise_origin : $consequence_only
+    }
+
+    relation ClassifiedAs {
+        role subject: Item
+        role concept: Concept
+        role scheme: Scheme
+    }
+
+    relation Proposed {
+        role supplier: Organization
+        role term: Term
+    }
+
+    relation NeedsApproval {
+        role supplier: Organization
+        role term: Term
+        role because: Item
+        premise_origin : $consequence_only
+    }
+
+    rule DirectPart using SupplyChain {
+        when DirectPartOf(part: ?part, whole: ?whole)
+        derive positive PartOf(part: ?part, whole: ?whole)
+    }
+
+    rule PartOfPart using SupplyChain {
+        when PartOf(part: ?part, whole: ?middle)
+        when PartOf(part: ?middle, whole: ?whole)
+        derive positive PartOf(part: ?part, whole: ?whole)
+    }
+
+    rule DependsDirectly using SupplyChain {
+        when Supplies(supplier: ?supplier, item: ?item)
+        derive positive DependsOn(item: ?item, supplier: ?supplier)
+    }
+
+    rule DependsThroughParts using SupplyChain {
+        when Supplies(supplier: ?supplier, item: ?part)
+        when PartOf(part: ?part, whole: ?item)
+        derive positive DependsOn(item: ?item, supplier: ?supplier)
+    }
+
+    rule Review using SupplyChain {
+        when Proposed(supplier: ?supplier, term: ?term)
+        when DependsOn(item: ?item, supplier: ?supplier)
+        when ClassifiedAs(
+            subject: ?item,
+            concept: life_support,
+            scheme: quality_scheme
+        )
+        derive positive NeedsApproval(
+            supplier: ?supplier,
+            term: ?term,
+            because: ?item
+        )
+    }
+
+    assert claim s1 : Supplies(supplier: $acme, item: $valve) { by : $purchasing }
+    assert claim s2 : Supplies(supplier: $globex, item: $box) { by : $purchasing }
+    assert claim b1 : DirectPartOf(part: $valve, whole: $pump) { by : $engineering }
+    assert claim b2 : DirectPartOf(part: $pump, whole: $ventilator) { by : $engineering }
+    assert claim c1 : ClassifiedAs(subject: $ventilator, concept: life_support, scheme: quality_scheme) { by : $quality }
+    assert claim c2 : ClassifiedAs(subject: $ventilator, concept: finished_good, scheme: purchasing_scheme) { by : $purchasing }
+    assert claim p1 : Proposed(supplier: $acme, term: &quot;45 days&quot;) { by : $finance }
+    assert claim p2 : Proposed(supplier: $globex, term: &quot;60 days&quot;) { by : $finance }
+
+    infer Dependencies() using SupplyChain {
+        goal DependsOn(item: ?item, supplier: ?supplier)
+    }
+
+    infer Views() using SupplyChain {
+        goal ClassifiedAs(subject: ?item, concept: ?concept, scheme: ?scheme)
+    }
+
+    infer Approvals() using SupplyChain {
+        goal NeedsApproval(supplier: ?supplier, term: ?term, because: ?item)
+    }
+
+    content AnalysisContract
+
+    analyze Importance() using AnalysisContract {
+        operator: &quot;Std.Analysis.PageRank.v1&quot;
+        edges: &quot;DirectPartOf&quot;
+        direction: &quot;directed&quot;
+        alpha: 0.85
+        epsilon: 0.000001
+        max_iterations: 100
+    }
+}</code></pre></div></details></div><section class="section scene scene-alt"><div class="container pares"><div><h2 class="display">Who writes it</h2><p>An AI agent helps write FormaSL. The developer, who knows the domain, reviews the model and answers for it.</p></div><div><h2 class="display">When it will be available</h2><p>FormaSL is not public yet. To follow it or try it before release, write to:</p><a class="email" href="mailto:hello@formasl.org">hello@formasl.org</a></div></div></section>
+</main>
+<footer class="footer"><div class="container"><div class="footer-row"><div><a class="footer-word" href="index" style="text-decoration:none">FORMA</a><p class="footer-sub">Infrastructure to build software around meaning.</p></div>
+<nav class="footer-links" aria-label="Footer"><a href="conceitos">Concepts</a><a href="formasl">FormaSL</a><a href="mailto:hello@formasl.org">hello@formasl.org</a></nav></div></div></footer>
+<script src="../assets/main.js" defer></script>
+</body></html>

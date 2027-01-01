@@ -1,0 +1,20 @@
+{
+  "artifact": "forma-cloudflare-pages",
+  "status": "release_candidate",
+  "site_revision": "three-pages/2026-12",
+  "docs_integrated": false,
+  "pages_localized": 6,
+  "origin": "https://formasl.org",
+  "translations_reviewed": true,
+  "site_assets_sha256": {
+    "main.js": "e3c02d9043188d090c7162a08ed5844afae0b317f42baf6a29a433ad8aab6e47",
+    "mineral-claro-02.webp": "06bde8e0dd8f04c2513fb25f2e887eba342b6e0bbf016a74ceef42dbb944ca9d",
+    "mineral-claro.webp": "662a4fd538aeb3ad8d62fb1d8b86c0c9710015e92af80a1a78b787072c0fb408",
+    "mineral-escuro.webp": "d4e58dc9f672ddf26d6a83dbedaa7f7ab54f39fc36197e148bf9691a00bae275",
+    "style.css": "35a1a6fe262a8ce68c9914e6208aed8d8aaac7db5c6ca2d59c7f75309f1ec9f3"
+  },
+  "build_time_utc": "2027-01-01T22:16:42+00:00",
+  "notes": [
+    "External Cloudflare deployment and real-device QA remain separate gates"
+  ]
+}

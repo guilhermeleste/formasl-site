@@ -1,0 +1,37 @@
+# Retired institutional pages: permanent.
+/pt/fundamentos /pt/conceitos 301
+/pt/fundamentos.html /pt/conceitos 301
+/pt/arquitetura /pt/#arquitetura 301
+/pt/arquitetura.html /pt/#arquitetura 301
+/pt/ecossistema /pt/ 301
+/pt/ecossistema.html /pt/ 301
+/pt/documentacao /pt/formasl 301
+/pt/documentacao.html /pt/formasl 301
+/pt/componente/agent /pt/#agente 301
+/pt/componente/agent.html /pt/#agente 301
+/pt/componente/* /pt/ 301
+/en/fundamentos /en/conceitos 301
+/en/fundamentos.html /en/conceitos 301
+/en/arquitetura /en/#arquitetura 301
+/en/arquitetura.html /en/#arquitetura 301
+/en/ecossistema /en/ 301
+/en/ecossistema.html /en/ 301
+/en/documentacao /en/formasl 301
+/en/documentacao.html /en/formasl 301
+/en/componente/agent /en/#agente 301
+/en/componente/agent.html /en/#agente 301
+/en/componente/* /en/ 301
+# Translations awaiting review: temporary.
+/zh-CN/conceitos /en/conceitos 302
+/zh-CN/conceitos.html /en/conceitos 302
+/zh-CN/formasl /en/formasl 302
+/zh-CN/formasl.html /en/formasl 302
+/zh-CN /en/ 302
+/zh-CN/* /en/ 302
+# The manual may return when the language is released: temporary.
+/docs/en /en/formasl 302
+/docs/en/* /en/formasl 302
+/docs/zh-CN /en/formasl 302
+/docs/zh-CN/* /en/formasl 302
+/docs /pt/formasl 302
+/docs/* /pt/formasl 302
