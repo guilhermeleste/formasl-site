@@ -43,7 +43,7 @@ Sem `--origin`, o `robots.txt` impede a indexação.
 
 ## Depois de publicar
 
-`python3 scripts/check_live.py https://formasl.org` confere as páginas e os redirecionamentos. As publicações anteriores do projeto Pages mantêm endereços próprios em `*.pages.dev` e continuam servindo a documentação até serem removidas no painel da Cloudflare.
+`python3 scripts/check_live.py https://formasl.org` confere as páginas e os redirecionamentos.
 
 ## CI e publicação
 
