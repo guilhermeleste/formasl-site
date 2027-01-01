@@ -48,10 +48,10 @@ Sem `--origin`, o `robots.txt` impede a indexação.
 ## CI e publicação
 
 - `site-ci` roda em pushes, pull requests e acionamento manual. Valida as fontes, a montagem e a navegação em Chromium; não publica no Cloudflare.
-- `Forma Cloudflare Pages (controlled deployment)` é acionado **somente manualmente** e permanece disponível para o backend Pages preservado.
+- `Forma Cloudflare Workers (controlled deployment)` é acionado **somente manualmente** e publica a prévia ou a produção definidas em `wrangler.jsonc`.
 - `wrangler.jsonc` configura a entrega **Workers Static Assets**, sem código de servidor: a configuração padrão publica somente `formasl-site-agent-preview`; `--env production` seleciona `formasl-site-public` e as rotas dos dois hosts públicos. Use Wrangler **4.156.0**. Nenhum push publica automaticamente.
 - Depois do build e das verificações acima, `npx --yes wrangler@4.156.0 deploy --env ''` publica a prévia. A promoção `npx --yes wrangler@4.156.0 deploy --env production` exige autorização do operador e validação prévia; não desligue o Pages antes da troca. As rotas Workers são a chave de reversão para o backend preservado.
-- O projeto Pages legado é `formasl-site`. Seu workflow manual usa os secrets `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN`, além da variável `CLOUDFLARE_PROJECT_NAME`.
+- O projeto Pages legado é `formasl-site`. Ele não recebe novas publicações. O workflow manual usa os secrets `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN`.
 - A política de agentes é gerada pelo build: permite busca e respostas por IA (`ai-input=yes`), mas veda treinamento (`ai-train=no`). O Bot Preference Sync deve permanecer desativado para não sobrepor `use=reference`; os controles de segurança da zona são administrados separadamente pelo MCP.
 - Segredos ficam no GitHub Secrets ou no ambiente local, nunca no código. `.env.example` contém apenas os nomes e valores públicos de configuração.
 - O chinês simplificado fica em `public-src/held/` até a revisão de um falante nativo; seus endereços levam ao inglês (302).
