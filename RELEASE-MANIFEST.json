@@ -13,7 +13,7 @@
     "mineral-escuro.webp": "d4e58dc9f672ddf26d6a83dbedaa7f7ab54f39fc36197e148bf9691a00bae275",
     "style.css": "35a1a6fe262a8ce68c9914e6208aed8d8aaac7db5c6ca2d59c7f75309f1ec9f3"
   },
-  "build_time_utc": "2027-01-01T22:16:42+00:00",
+  "build_time_utc": "2027-01-01T22:18:18+00:00",
   "notes": [
     "External Cloudflare deployment and real-device QA remain separate gates"
   ]
